@@ -36,6 +36,11 @@
 | /telephone-consultation | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /quick-view-report | dash removed (builder copy rule) | The Quick View Report is exactly that - a brief analysis of an area or site. The report is | The Quick View Report is exactly that, a brief analysis of an area or site. The report is  |
 | /quick-view-report | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
+| /best-sites-report | client request (George, Dec 1 Search Console) | Product JSON-LD with no image; official cover not shown on this page | Product.image (official cover); visible cover image; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted |
+| /site-viability-report | client request (George, Dec 1 Search Console) | Product JSON-LD with no image; official cover not shown on this page | Product.image (official cover); visible cover image; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted |
+| /comp-report | client request (George, Dec 1 Search Console) | Product JSON-LD with no image and no cover | Product.image + visible 1200px cover; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted |
+| /marketing-report | client request (George, Dec 1 Search Console) | Product JSON-LD with no image and no cover | Product.image + visible 1200px cover; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted |
+| /reports | client request (George, Dec 1 Search Console) | ItemList Product nodes with no description or image; offers with no availability or return policy | ItemList products get description (from each product page), image, Offer.availability InStock, and hasMerchantReturnPolicy; no shipping, review, or aggregateRating |
 | /sample-reports | Mike decision | three exclusive sample reports | four exclusive sample reports |
 | /sample-reports | no-cost wording (CEO call) | Free Sample Reports | Sample Reports |
 | /sample-reports | no-cost wording (CEO call) | Order Free Sample  | Order a Sample  |

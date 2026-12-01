@@ -701,6 +701,12 @@ def product(slug, h1, media, feat_head, price_html, feats, order_label, sample_l
     pr = PRODUCTS[slug]
     sample = f'<p><a href="{u(pr["sample"])}">{t(sample_label)}</a></p>' if sample_label else ''
     order_btn = btn(order_label, ohref(slug), 'gold') if order_label else ''
+    extra_head = ''
+    cover = PRODUCT_COVERS.get(slug)
+    if cover:
+        fname, alt, cw, ch = cover
+        media = img(fname, alt, 'product-cover', lazy=False, wh=(cw, ch)) + media
+        extra_head = f'\n<meta property="og:image" content="{LIVE}/assets/img/{fname}">'
     m = hero(t(h1), ico=ricon(slug, 'ico hero-ico'))
     m += f'''<section class="section"><div class="wrap split"><div>{media}{top_extra}</div>
 <div class="features"><h2 style="font-size:var(--text-lg)">{t(feat_head)}</h2><div class="price">{price_html}</div>{feats}{feat_extra}
@@ -709,7 +715,7 @@ def product(slug, h1, media, feat_head, price_html, feats, order_label, sample_l
 {('<div class="btn-row">' + btn(order_label, ohref(slug)) + '</div>') if order_label and pr['order'].startswith('/') else ''}</div>
 <div>{need_html}</div></div></section>{after}'''
     m += faq_section('/' + slug)
-    finish(title_of(slug, h1), desc_of(slug), m, flag=flag)
+    finish(title_of(slug, h1), desc_of(slug), m, flag=flag, extra_head=extra_head)
 
 # Written from the Marketing Report video on /marketing-report (GCS 68e83148fd24b5fd49c5f4fb.mp4), per Mike.
 MKT_FEATURES = ['Built around your street address or cross streets, so the plan fits your exact site.',
@@ -761,6 +767,11 @@ def products():
             ul(L(s, 18, 22)), L(s, 23), L(s, 24), L(s, 25), p(L(s, 26)),
             f'<div class="need"><h3>{t(L(s,28))}</h3>{need_list(L(s,29,31))}<p class="note">{t(L(s,32))}</p></div>',
             flag=flag_hidden('Mike: partners only, not for retail. Stays unlisted.'))
+    CHANGES.append(('/best-sites-report', 'client request (George, Dec 1 Search Console)', 'Product JSON-LD with no image; official cover not shown on this page', 'Product.image (official cover); visible cover image; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted'))
+    CHANGES.append(('/site-viability-report', 'client request (George, Dec 1 Search Console)', 'Product JSON-LD with no image; official cover not shown on this page', 'Product.image (official cover); visible cover image; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted'))
+    CHANGES.append(('/comp-report', 'client request (George, Dec 1 Search Console)', 'Product JSON-LD with no image and no cover', 'Product.image + visible 1200px cover; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted'))
+    CHANGES.append(('/marketing-report', 'client request (George, Dec 1 Search Console)', 'Product JSON-LD with no image and no cover', 'Product.image + visible 1200px cover; Offer.availability InStock; hasMerchantReturnPolicy MerchantReturnNotPermitted'))
+    CHANGES.append(('/reports', 'client request (George, Dec 1 Search Console)', 'ItemList Product nodes with no description or image; offers with no availability or return policy', 'ItemList products get description (from each product page), image, Offer.availability InStock, and hasMerchantReturnPolicy; no shipping, review, or aggregateRating'))
 
 def sample_hub():
     begin('/sample-reports')
@@ -1055,6 +1066,30 @@ SCHEMA_PUBLISHER = {'@type': 'Organization', '@id': LIVE + '/#organization', 'na
 SCHEMA_OFFERS = {'/best-sites-report': 'Product', '/site-viability-report': 'Product', '/marketing-report': 'Product',
                  '/comp-report': 'Product', '/telephone-consultation': 'Service'}
 
+# George Dec 1 (Search Console Product / Merchant listings): Product.image and a visible cover on each product page.
+# Best Sites and Site Viability use the official existing covers (do not replace). Competition and Marketing are new 1200px covers
+# composited from those official assets, the real report titles, and the site's Lucide icons.
+PRODUCT_COVERS = {
+    'best-sites-report': ('67adf42190796256c5f5834a.jpg', 'Best Sites Report cover', 1080, 1080),
+    'site-viability-report': ('67adf5a6dd8c5c69890b2d05.jpg', 'Practice Site Viability Report cover', 1080, 1080),
+    'comp-report': ('competition-report-cover.jpg', 'Competition Report cover', 1200, 1200),
+    'marketing-report': ('marketing-report-cover.jpg', 'Marketing Report cover', 1200, 1200),
+}
+
+def product_cover_url(slug):
+    slug = slug.strip('/')
+    if slug not in PRODUCT_COVERS:
+        return None
+    return LIVE + '/assets/img/' + PRODUCT_COVERS[slug][0]
+
+# George Dec 1: digital reports are not returnable. applicableCountry US as specified. Do not add shippingDetails, review, or aggregateRating.
+MERCHANT_RETURN_POLICY = {
+    '@type': 'MerchantReturnPolicy',
+    'applicableCountry': 'US',
+    'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted',
+    'merchantReturnLink': LIVE + '/eula/',
+}
+
 def schema_graph(objs):
     doc = {'@context': 'https://schema.org', '@graph': objs}
     return '\n<script type="application/ld+json">' + json.dumps(doc, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
@@ -1098,11 +1133,18 @@ def page_schema(path, title, desc, main, canon):
         offer = {'@type': 'Offer', 'price': mm.group(1).replace(',', ''), 'priceCurrency': 'USD', 'url': canon,
                  'description': price_line, 'seller': {'@id': SCHEMA_PUBLISHER['@id']}}
         kind = SCHEMA_OFFERS[path]
+        # Product offers only (George Dec 1). Telephone Consultation is a Service and stays out of this Merchant/Product fix.
+        if kind == 'Product':
+            offer['availability'] = 'https://schema.org/InStock'
+            offer['hasMerchantReturnPolicy'] = MERCHANT_RETURN_POLICY
         # Product name = the report's own name as used in the menu (not the question-style H1). George Nov 23 item 2.
         pname = dict((h, l) for l, h in NAV_REPORTS).get(path, name)
         item = {'@type': kind, '@id': canon + '#offer-item', 'name': pname, 'description': desc, 'url': canon, 'offers': offer}
         if kind == 'Product':
             item['brand'] = {'@type': 'Brand', 'name': 'Doctor Demographics'}
+            img_url = product_cover_url(path)
+            if img_url:
+                item['image'] = [img_url]
         else:
             item['provider'] = {'@id': SCHEMA_PUBLISHER['@id']}
             item['serviceType'] = name
@@ -1120,10 +1162,17 @@ def page_schema(path, title, desc, main, canon):
             mm = re.match(r'(.*?) \((\$([\d,]+)[^)]*)\)$', _txt(h3)) if h3 else None
             assert mm, 'reports hub: no visible price for ' + slug
             pcanon = LIVE + '/' + slug
-            prods.append({'@type': 'Product', '@id': pcanon + '#offer-item', 'name': dict((h, l) for l, h in NAV_REPORTS)['/' + slug], 'url': pcanon,
-                          'brand': {'@type': 'Brand', 'name': 'Doctor Demographics'},
-                          'offers': {'@type': 'Offer', 'price': mm.group(3).replace(',', ''), 'priceCurrency': 'USD', 'url': pcanon,
-                                     'description': mm.group(2), 'seller': {'@id': SCHEMA_PUBLISHER['@id']}}})
+            prod = {'@type': 'Product', '@id': pcanon + '#offer-item', 'name': dict((h, l) for l, h in NAV_REPORTS)['/' + slug],
+                    'description': desc_of(slug), 'url': pcanon,
+                    'brand': {'@type': 'Brand', 'name': 'Doctor Demographics'},
+                    'offers': {'@type': 'Offer', 'price': mm.group(3).replace(',', ''), 'priceCurrency': 'USD', 'url': pcanon,
+                               'description': mm.group(2), 'availability': 'https://schema.org/InStock',
+                               'hasMerchantReturnPolicy': MERCHANT_RETURN_POLICY,
+                               'seller': {'@id': SCHEMA_PUBLISHER['@id']}}}
+            img_url = product_cover_url(slug)
+            if img_url:
+                prod['image'] = [img_url]
+            prods.append(prod)
         lst = {'@type': 'ItemList', '@id': canon + '#reports', 'name': name, 'url': canon,
                'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': pr_} for i, pr_ in enumerate(prods)]}
         objs = [lst]
