@@ -110,6 +110,33 @@ for (const [u_, want] of [['/webinar-nyc', A + '/reports/'], ['/webinar-nyc/', A
     ok(!r.statusCode, 'junk should stay 404 (no redirect): ' + u);
   }
 }
+// George Dec 21 item 1 (urgent): /2027-guide and /2027-guide/ -> one 301 straight to the guide subdomain (no slash hop first)
+{
+  const G = 'https://guide.doctordemographics.com/2027-guide';
+  for (const [h, u, q, want] of [
+      ['doctordemographics.com', '/2027-guide', {}, G], ['doctordemographics.com', '/2027-guide/', {}, G],
+      ['doctordemographics.com', '/2027-guide', { utm_source: { value: 'x' } }, G + '?utm_source=x'],
+      ['doctordemographics.com', '/2027-guide/', { utm_source: { value: 'x' } }, G + '?utm_source=x'],
+      ['www.doctordemographics.com', '/2027-guide', {}, G], ['www.doctordemographics.com', '/2027-guide/', {}, G],
+      ['doctordemographics.com', '/2027-Guide', {}, G], ['doctordemographics.com', '/2027-guide//', {}, G],
+      ['doctordemographics.com', '/2027-guide/', { ignorenitro: { value: '1' } }, G]]) {
+    const r = run(h, u, q);
+    ok(r.statusCode === 301 && r.headers.location.value === want, 'dec21 guide 301 ' + h + u + ' -> ' + (r.statusCode ? r.statusCode + ' ' + r.headers.location.value : 'PASS ' + r.uri) + ' (want ' + want + ')');
+  }
+  ok(!pages.has('/2027-guide/index.html'), '/2027-guide/ must not be a production page');
+}
+// George Dec 14 / Dec 21 item 2: /blog/b/pros-and-cons-texas/ restored. No-slash -> slash 301 to itself; slash -> served from S3.
+{
+  const T = '/blog/b/pros-and-cons-texas';
+  ok(pages.has(T + '/index.html'), 'restored Texas post missing from dist');
+  for (const h of ['doctordemographics.com', 'www.doctordemographics.com']) {
+    const r1 = run(h, T); ok(r1.statusCode === 301 && r1.headers.location.value === A + T + '/', 'texas no-slash ' + h + ' -> ' + (r1.statusCode ? r1.headers.location.value : 'PASS ' + r1.uri));
+    const r2 = run(h, T + '/'); // www keeps its existing one-hop 301 to the apex host, which then serves the post
+    ok(h === 'www.doctordemographics.com' ? (r2.statusCode === 301 && r2.headers.location.value === A + T + '/') : (!r2.statusCode && r2.uri === T + '/index.html'), 'texas slash ' + h + ' -> ' + (r2.statusCode ? r2.headers.location.value : r2.uri));
+  }
+  const r3 = run('doctordemographics.com', T, { utm_source: { value: 'x' } });
+  ok(r3.statusCode === 301 && r3.headers.location.value === A + T + '/?utm_source=x', 'texas no-slash keeps query');
+}
 // regression vs the old (live) function: identical result for every one of its redirects and the old test cases
 const oldf = process.argv[2];
 if (oldf) {

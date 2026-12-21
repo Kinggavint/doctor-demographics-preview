@@ -54,15 +54,22 @@ FILES = {'/index.html': '/', '/favicon.ico': '/assets/img/68a3b42d10041847e0bead
 for k_, t_ in FILES.items():
     assert k_ not in M, k_
     M[k_] = t_
+# George Dec 21 item 1 (urgent): /2027-guide and /2027-guide/ returned 404 on the main site. The guide is served from the
+# guide subdomain (GoHighLevel, HTTP 200). Both forms 301 straight there in one hop (the map lookup runs before the
+# trailing-slash rule), keeping the query string.
+GUIDE = 'https://guide.doctordemographics.com'
+EXTERNAL = {'/2027-guide': GUIDE + '/2027-guide'}
+for k_, t_ in EXTERNAL.items():
+    assert M.get(k_) == t_, (k_, M.get(k_))  # comes from REDIRECTS.csv (build/gen.py)
 OLD = list(csv.DictReader(open(os.path.join(HERE, 'old-wp-404-redirects.csv'))))
 for r in OLD:
     add(r['old_url'], r['target'], 'old-wp-404-redirects.csv')
 full = dict(M)
 # drop rows the prefix rules already cover (keeps the function small); REDIRECTS.csv/GHL rows always stay explicit
-keep_explicit = {norm(r['from']) for r in csv.DictReader(open(os.path.join(ROOT, 'REDIRECTS.csv')))} | set(GHL) | set(FILES)
+keep_explicit = {norm(r['from']) for r in csv.DictReader(open(os.path.join(ROOT, 'REDIRECTS.csv')))} | set(GHL) | set(FILES) | set(EXTERNAL)
 E = {k: v for k, v in M.items() if k in keep_explicit or by_rule(k) != v}
 for t in list(E.values()) + [t for _, t in PREFIX] + [YEAR]:
-    assert t.startswith(ORDER) or t.startswith('/'), t
+    assert t.startswith(ORDER) or t.startswith(GUIDE + '/') or t.startswith('/'), t
 T = sorted(set(E.values()) | {t for _, t in PREFIX} | {YEAR}); ti = {t: i for i, t in enumerate(T)}
 P = '[' + ','.join('[%s,%d]' % (json.dumps(p), ti[t]) for p, t in PREFIX) + ']'
 js = '''var T=%s;

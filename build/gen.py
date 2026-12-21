@@ -1440,6 +1440,8 @@ REDIRECTS = [('/home-9727', '/', 'duplicate home page'),
              ('/site-viabilty-report-general-form', O('/site-viabilty-report-form'), 'duplicate form page'),
              ('/getsocial-102622', O('/getsocial'), 'duplicate training page'),
              ('/on-site-report', '/reports', 'removed product (Gavin decision); target approved by APEX CEO Oct 30'),
+             # George Dec 21 item 1 (urgent): /2027-guide and /2027-guide/ 404. 301 both to the guide subdomain (CloudFront function).
+             ('/2027-guide', 'https://guide.doctordemographics.com/2027-guide', 'George Dec 21 item 1: /2027-guide/ returned 404; guide lives on the guide subdomain'),
              # Old blog posts no longer on the site; still cited by Perplexity (baseline Oct 30). Approved by APEX CEO Oct 30.
              ('/blog/b/places-with-promise-2023', '/blog/b/places-with-promise-2026', 'old blog post; newer edition of same article'),
              ('/blog/b/site-selection-process-for-doctors', '/blog/b/launch-smart-5-demographic-factors-for-your-new-practice', 'old blog post; closest current article on choosing a practice location'),
@@ -1689,7 +1691,11 @@ def organization():
             'foundingDate': '1983', 'founder': {'@type': 'Person', 'name': 'Scott McDonald'},
             'telephone': PHONE_TEL.replace('tel:', ''), 'email': EMAIL,
             'contactPoint': {'@type': 'ContactPoint', 'telephone': PHONE_TEL.replace('tel:', ''), 'email': EMAIL, 'contactType': 'customer service'},
-            'sameAs': [h for _, h in SOCIALS]}
+            # George Dec 21 item 3: tie Doctor Demographics and Dental Demographics together (doctordemographics.com only).
+            # Dental Demographics is the dental side of Doctor Demographics (see /dental-demographics/); the owned domain
+            # dentaldemographics.com 301s to https://doctordemographics.com/ (checked Dec 21, 2026).
+            'alternateName': 'Dental Demographics',
+            'sameAs': [h for _, h in SOCIALS] + ['https://dentaldemographics.com/']}
 
 def org_ld(path, title, desc, main, canon):
     if path != '/':
