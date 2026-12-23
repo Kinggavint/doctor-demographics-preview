@@ -287,11 +287,11 @@ def featured_episode():
         f'{yt_embed(FEATURED_VID, title)}{featured_post_link()}</article>'
     )
 
-def video(src, poster=None, title='Product video'):
+def video(src, poster=None, title='Product video', preload='metadata'):
     if 'vimeo' in src:
         return f'<div class="video"><iframe src="{src}" title="{a_(title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'
     pa = f' poster="{u("assets/img/" + poster)}"' if poster else ''
-    return f'<div class="video"><video controls preload="metadata" playsinline{pa} src="{src}" title="{a_(title)}"></video></div>'
+    return f'<div class="video"><video controls preload="{preload}" playsinline{pa} src="{src}" title="{a_(title)}"></video></div>'
 
 def ghl_form(fid, name, height=700):
     return (f'<div class="form-embed"><iframe src="https://api.leadconnectorhq.com/widget/form/{fid}" '
@@ -412,6 +412,11 @@ def finish(title, desc, main, flag=None, lead=False, extra_head='', canonical=No
         canon = LIVE + '/'
     fl = f'<div class="flag"><div class="wrap">{flag}</div></div>' if flag and not PROD else ''
     robots = 'noindex, nofollow' if (not PROD or path in PROD_NOINDEX) else 'index, follow'
+    FONT_URL = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap'
+    if path in SPEED_PATHS:
+        font_link = f'<link rel="stylesheet" href="{FONT_URL}" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="{FONT_URL}"></noscript>'
+    else:
+        font_link = f'<link rel="stylesheet" href="{FONT_URL}">'
     head = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -421,7 +426,7 @@ def finish(title, desc, main, flag=None, lead=False, extra_head='', canonical=No
 <link rel="canonical" href="{canon}">
 <link rel="icon" href="{u('assets/img/68a3b42d10041847e0bead17.png')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap">
+{font_link}
 <link rel="stylesheet" href="{u('css/style.css')}">{extra_head}{head_tags(path, title, desc, main, canon)}
 </head><body>'''
     if chrome:
@@ -664,6 +669,32 @@ REPORT_FAQS = {
          [['State', 'Up to 5 Counties', 'Type of Practice', 'Circumstances (New or Scratch, Purchase or Existing, Move from Existing Location, Main or Satellite or Second)']]),
         FAQ_INSURANCE,
     ],
+    '/comp-report': [
+        ('How much does the Competition Report cost?',
+         ['Price: $350 per site', 'A 20-minute telephone consultation is available as part of the price of the Report.']),
+        ('Which practices is the Competition Report for?',
+         ['Unlock the potential of your practice with our tailored Competition Report, designed exclusively for professional practices (Dental, Medical, Veterinary, Optometry, etc) seeking to thrive in their local market.']),
+        ('What is in the Competition Report?',
+         [['Interactive map of all local competition', 'Complete Google Review and Rating evaluation and suggestions', 'Online traffic history and suggestions', 'Analysis and Review']]),
+        ('What do I get at the end of the Report?',
+         ['The end of the Report is an analysis by a demographer familiar with the specific discipline that will offer a Recommendation and Observation based upon this information.']),
+        ('What do you need from me to start?',
+         [['Street Address', 'City, State, and Zip Code', 'Type of Practice', 'Other Relevant Information for Your Practice (such as a specific focus or speciality).']]),
+        FAQ_INSURANCE,
+    ],
+    '/marketing-report': [
+        ('How much does the Marketing Report cost?',
+         ['Price: $695', 'Includes 20-minute live phone call with our head demographic analyst.']),
+        ('What is the Marketing Report?',
+         ['This is a research-based tool to help practices promote their practices cost-efficiently.', 'It is NOT a pre-fabricated package of standard-issue tools.']),
+        ('What will the Marketing Report recommend?',
+         ['Specific internal and external marketing recommendations will be proposed including target markets, quantities, budgets, Zip Codes, Radio and Television Stations (when applicable), print media (including insertion size, cost, and content recommendations), as well as necessary signage recommendation.']),
+        ('Can I order the Marketing Report without a specific address?',
+         ['This is NOT a tool to be used by doctors with no specific address.', 'Due to traffic analysis, for example, a street address is necessary to make the Recommendations practical.']),
+        ('What do you need from me to start?',
+         [['Street Address or Cross Streets', 'City, State, and Zip Code', 'Type of Practice', 'Marketing Goals (what you want to accomplish)', 'Marketing Tools and Things That Have Worked / Not Worked in the Past']]),
+        FAQ_INSURANCE,
+    ],
     '/reports': [
         ('How much do the reports cost?',
          [['Practice Site Viability Report ($495)', 'Best Sites Report ($795)', 'Marketing Report ($695)', 'Competition Report ($350 per site)']]),
@@ -695,6 +726,18 @@ def faq_section(path):
         out += f'<div class="faq-item"><h3 class="faq-q">{t(q)}</h3><div class="faq-a">{body_}</div></div>'
     return f'<section class="section faq" id="faq" aria-labelledby="faq-h"><div class="wrap prose"><h2 id="faq-h">Frequently Asked Questions</h2>{out}</div></section>'
 
+# George Dec 14 item 4: speed work on /comp-report/ and /best-sites-report/ only. The cover (the LCP image) gets compressed WebP
+# sizes (srcset), keeps its width/height and is fetched with high priority; the JPEG stays as the src fallback and as og:image /
+# Product.image. Videos wait for a click (preload none) and show a poster. Below-the-fold images were already lazy.
+COVER_SRCSET = {'comp-report': ('competition-report-cover', (480, 800, 1200)),
+                'best-sites-report': ('67adf42190796256c5f5834a', (480, 800, 1080))}
+SPEED_PATHS = {'/comp-report', '/best-sites-report'}  # Google Fonts stylesheet loads without blocking first paint on these pages
+
+def cover_img(fname, alt, cw, ch, stem, widths):
+    ss = ', '.join(f'{u("assets/img/" + stem + "-" + str(w) + ".webp")} {w}w' for w in widths)
+    return (f'<img class="product-cover" src="{u("assets/img/" + fname)}" srcset="{ss}" sizes="(max-width: 860px) calc(100vw - 2.5rem), 600px" '
+            f'alt="{a_(alt)}" width="{cw}" height="{ch}" fetchpriority="high" decoding="async">')
+
 def product(slug, h1, media, feat_head, price_html, feats, order_label, sample_label, desc_head, desc_html,
             need_html='', after='', flag=None, feat_extra='', top_extra=''):
     begin('/' + slug)
@@ -705,7 +748,10 @@ def product(slug, h1, media, feat_head, price_html, feats, order_label, sample_l
     cover = PRODUCT_COVERS.get(slug)
     if cover:
         fname, alt, cw, ch = cover
-        media = img(fname, alt, 'product-cover', lazy=False, wh=(cw, ch)) + media
+        if slug in COVER_SRCSET:
+            media = cover_img(fname, alt, cw, ch, *COVER_SRCSET[slug]) + media
+        else:
+            media = img(fname, alt, 'product-cover', lazy=False, wh=(cw, ch)) + media
         extra_head = f'\n<meta property="og:image" content="{LIVE}/assets/img/{fname}">'
     m = hero(t(h1), ico=ricon(slug, 'ico hero-ico'))
     m += f'''<section class="section"><div class="wrap split"><div>{media}{top_extra}</div>
@@ -729,7 +775,7 @@ MKT_FEATURES = ['Built around your street address or cross streets, so the plan 
 def products():
     s = 'best-sites-report'
     begin('/best-sites-report')
-    product(s, L(s, 15), video(GCS + '68e831483c4de916636bc770.mp4', title='Best Sites Report video'), L(s, 17), t(L(s, 18)),
+    product(s, L(s, 15), video(GCS + '68e831483c4de916636bc770.mp4', 'best-sites-report-video-poster.webp', 'Best Sites Report video', preload='none'), L(s, 17), t(L(s, 18)),
             ul(L(s, 19, 23)), 'Order Best Sites Report', L(s, 25), L(s, 26), ''.join(p(x) for x in L(s, 27, 31)),
             f'<div class="need"><h3>{t(L(s,33))}</h3>{need_list(L(s,34,37), "Circumstances", L(s,38))}<p class="note">{t(L(s,39))}</p></div>')
     s = 'site-viability-report'
@@ -747,7 +793,7 @@ def products():
     CHANGES.append(('/marketing-report', 'Mike decision (features from the page video)', 'Site Viability features list (live)', ' / '.join(MKT_FEATURES)))
     s = 'comp-report'
     begin('/comp-report')
-    product(s, L(s, 15), video(FS + '69b8614e9379cf3f4dc0cf65.mp4', 'e12832a2aa8ca86a.jpg', 'Competition Report video'), L(s, 17),
+    product(s, L(s, 15), video(FS + '69b8614e9379cf3f4dc0cf65.mp4', 'e12832a2aa8ca86a-poster.webp', 'Competition Report video', preload='none'), L(s, 17),
             t(L(s, 18)) + ' ' + todo('Competition price $350 per site (confirmed by Mike), matches the checkout.', 'Mike decision'),
             ul(L(s, 19, 23)), L(s, 24), L(s, 25), L(s, 26), ''.join(p(x) for x in L(s, 27, 29)),
             f'<div class="need"><h3>{t(L(s,31))}</h3>{need_list(L(s,32,35))}<p class="note">{t(L(s,36))}</p></div>',
@@ -908,7 +954,8 @@ def page_podcast():
 
 BLOGS = [('places-with-promise-2027', 'banner-mike-68a862537dc6b074cb6ee577.jpg'), ('relocate-or-revamp', 'banner-mike-68b5e065419f89ab7b17b8f3.jpg'), ('big-city-exodus', 'banner-mike-68ae36a93ba6188b15e093ae.jpg'),
          ('places-with-promise-2026', 'banner-mike-68a862537dc6b074cb6ee577.jpg'), ('kiss-of-death-locations-for-2026', 'banner-mike-689bba15b52dae7d965071d5.jpg'),
-         ('launch-smart-5-demographic-factors-for-your-new-practice', 'banner-mike-6892773400987beaf980e0fc.jpg'), ('demographic-marketing', 'banner-mike-67b50b86aea6db7f0ba29683.jpg')]
+         ('launch-smart-5-demographic-factors-for-your-new-practice', 'banner-mike-6892773400987beaf980e0fc.jpg'), ('demographic-marketing', 'banner-mike-67b50b86aea6db7f0ba29683.jpg'),
+         ('pros-and-cons-texas', 'banner-mike-67b50b86aea6db7f0ba29683.jpg')]
 
 def blog_index():
     begin('/blog')

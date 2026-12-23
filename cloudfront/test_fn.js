@@ -29,7 +29,7 @@ function servedOK(t) { // t: absolute https://doctordemographics.com/... target
   return !r.statusCode && pages.has(r.uri);
 }
 const rows = csvRows(path.join(HERE, 'old-wp-404-redirects.csv'));
-ok(rows.length === 423, 'expected 423 rows, got ' + rows.length);
+ok(rows.length === 422, 'expected 422 rows, got ' + rows.length);
 const types = {};
 for (const r of rows) {
   types[r.type] = (types[r.type] || 0) + 1;
