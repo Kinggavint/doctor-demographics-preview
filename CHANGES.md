@@ -176,6 +176,7 @@
 | /blog/b/demographic-marketing | dash removed (builder copy rule) |  – A practice initially targeted upscale socialites but was actually situated in a neighbo | , A practice initially targeted upscale socialites but was actually situated in a neighbor |
 | /blog/b/demographic-marketing | dash removed (builder copy rule) | Tune in next week, when we’ll discuss psychographics—the secret sauce in marketing success | Tune in next week, when we’ll discuss psychographics, the secret sauce in marketing succes |
 | /blog/b/demographic-marketing | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
+| /blog/b/pros-and-cons-texas | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /contact | Gavin design (Oct 30) | two plain text cards | phone and email icon cards plus report icon links |
 | /contact | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /privacy-policy | typo (CEO call) | shall by governed | shall be governed |
@@ -194,6 +195,7 @@
 | /site-viabilty-report-general-form | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /getsocial-102622 | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /on-site-report | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
+| /2027-guide | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /blog/b/places-with-promise-2023 | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /blog/b/site-selection-process-for-doctors | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
 | /blog/b/patient-attitudes-7413 | Gavin decision (since 1983, Scott now retired) | For over 40 years, the Doctor Demographics team have helped | Since 1983, the Doctor Demographics team has helped |
